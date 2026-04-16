@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHARE — Reporting Financier</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1B3A5C;--navy2:#243f61;--accent:#2E86AB;--cta:#E67E22;--cta2:#d4711e;
+  --green:#16a34a;--green-bg:#f0fdf4;--green-bd:#bbf7d0;
+  --amber:#b45309;--amber-bg:#fffbeb;--amber-bd:#fde68a;
+  --red:#dc2626;--red-bg:#fef2f2;--red-bd:#fecaca;
+  --bg:#f7f4ef;--s1:#fff;--s2:#f2efe8;--s3:#e8e3d8;
+  --border:#ddd8cc;--text:#1a1612;--muted:#6b6560;--muted2:#a8a39d;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.04);
+}
+html{font-size:15px}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--s3);border-radius:3px}
+.layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+@media(max-width:780px){.layout{grid-template-columns:1fr}}
+
+/* SIDEBAR */
+.sidebar{background:var(--navy);color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+@media(max-width:780px){.sidebar{display:none}}
+.sb-brand{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sb-logo{font-family:'Instrument Serif',serif;font-size:26px;letter-spacing:1px;display:flex;align-items:center;gap:9px}
+.sb-icon{width:30px;height:30px;background:var(--cta);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.sb-tag{font-size:10px;color:rgba(255,255,255,.4);margin-top:3px;letter-spacing:2px;text-transform:uppercase;font-family:'JetBrains Mono',monospace}
+.sb-nav{padding:14px 10px;flex:1}
+.sb-sec{font-size:10px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:1.5px;padding:8px 10px 4px;font-family:'JetBrains Mono',monospace}
+.nav-btn{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:7px;cursor:pointer;font-size:13px;color:rgba(255,255,255,.55);transition:all .14s;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif}
+.nav-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-btn.active{background:rgba(255,255,255,.13);color:#fff;font-weight:500}
+.nav-ico{width:17px;text-align:center;font-size:14px;flex-shrink:0}
+.sb-bottom{padding:14px 18px;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:8px}
+.sb-label{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.5px;font-family:'JetBrains Mono',monospace;margin-bottom:3px}
+.sb-inp{width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:#fff;font-family:'JetBrains Mono',monospace;font-size:11px;padding:8px 10px;border-radius:7px;outline:none}
+.sb-inp::placeholder{color:rgba(255,255,255,.3)}
+.key-row{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.key-dot{width:7px;height:7px;border-radius:50%;background:var(--red);transition:background .2s;flex-shrink:0}
+.key-dot.ok{background:var(--green)}
+
+/* MAIN */
+.main{display:flex;flex-direction:column;overflow-y:auto}
+.topbar{background:var(--s1);border-bottom:1px solid var(--border);padding:0 26px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-title{font-family:'Instrument Serif',serif;font-size:19px;color:var(--navy)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.chip{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--navy);color:#fff;padding:3px 11px;border-radius:20px}
+.chip.green{background:var(--green)}
+.chip.amber{background:var(--amber)}
+
+/* VIEWS */
+.view{display:none;padding:26px;animation:fu .2s ease-out}
+.view.active{display:block}
+@keyframes fu{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.page-title{font-family:'Instrument Serif',serif;font-size:26px;color:var(--navy);margin-bottom:3px}
+.page-sub{font-size:13px;color:var(--muted);margin-bottom:22px}
+
+/* CARD */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:11px;padding:20px;box-shadow:var(--shadow)}
+.card-title{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:3px}
+.card-sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media(max-width:900px){.g5{grid-template-columns:1fr 1fr}}
+@media(max-width:580px){.g2,.g3{grid-template-columns:1fr}}
+
+/* FORM */
+.label{display:block;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;font-family:'JetBrains Mono',monospace}
+.fi{width:100%;background:var(--bg);border:1.5px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 11px;border-radius:7px;outline:none;transition:border-color .14s}
+.fi:focus{border-color:var(--accent);background:var(--s1)}
+.fi::placeholder{color:var(--muted2)}
+select.fi{cursor:pointer}
+.fg{margin-bottom:12px}
+
+/* BUTTONS */
+.btn{font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;padding:9px 20px;border-radius:7px;cursor:pointer;border:none;transition:all .14s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-navy{background:var(--navy);color:#fff}.btn-navy:hover{background:var(--navy2)}
+.btn-cta{background:var(--cta);color:#fff}.btn-cta:hover{background:var(--cta2)}
+.btn-ghost{background:none;border:1.5px solid var(--border);color:var(--muted)}.btn-ghost:hover{background:var(--s2);color:var(--text)}
+.btn-danger{background:var(--red-bg);border:1px solid var(--red-bd);color:var(--red)}.btn-danger:hover{background:#fee2e2}
+.btn-sm{padding:6px 13px;font-size:12px}
+.btn-xs{padding:4px 9px;font-size:11px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* UPLOAD */
+.upload-zone{border:2px dashed var(--border);border-radius:9px;padding:28px 16px;text-align:center;cursor:pointer;transition:all .18s;position:relative;background:var(--bg)}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:#e8f4f9}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* KPI CARD */
+.kpi-card{background:var(--s1);border:1px solid var(--border);border-radius:9px;padding:14px;position:relative;overflow:hidden}
+.kpi-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px}
+.kpi-card.good::after{background:var(--green)}
+.kpi-card.warn::after{background:#f59e0b}
+.kpi-card.bad::after{background:var(--red)}
+.kpi-n{font-size:10px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;font-family:'JetBrains Mono',monospace;margin-bottom:4px}
+.kpi-v{font-family:'Instrument Serif',serif;font-size:26px;line-height:1;color:var(--navy);margin-bottom:3px}
+.kpi-lbl{font-size:11px;color:var(--muted);font-weight:500}
+.kpi-bench{margin-top:7px;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--muted2)}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{background:var(--s2);padding:8px 12px;text-align:left;font-weight:600;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;position:sticky;top:0}
+.tbl td{padding:7px 12px;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;color:var(--muted)}
+.tbl td.main{color:var(--text);font-family:'DM Sans',sans-serif;font-weight:500}
+.tbl td.r{text-align:right}.tbl td.pos{color:var(--green);font-weight:600}.tbl td.neg{color:var(--red);font-weight:600}
+.tbl tr:last-child td{border-bottom:none}.tbl tr:hover td{background:var(--s2)}
+.tbl-wrap{overflow:auto;border:1px solid var(--border);border-radius:9px;max-height:260px}
+
+/* ANALYSE */
+.as-block{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.as-block:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
+.as-head{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.as-ico{width:24px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.as-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted2);font-family:'JetBrains Mono',monospace}
+.as-text{font-size:13px;line-height:1.75;color:var(--text)}
+.as-text p{margin-bottom:6px}.as-text p:last-child{margin-bottom:0}
+.as-text strong{color:var(--navy);font-weight:600}
+.reco-list{display:flex;flex-direction:column;gap:7px}
+.reco{display:flex;gap:10px;background:var(--amber-bg);border:1px solid var(--amber-bd);border-radius:7px;padding:10px 14px;border-left:3px solid var(--cta)}
+.reco-n{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--cta);flex-shrink:0}
+.reco-t{font-size:13px;line-height:1.6}
+
+/* LOADER */
+.loader{display:flex;flex-direction:column;align-items:center;padding:50px;gap:14px}
+.spin{width:36px;height:36px;border:3px solid var(--s3);border-top-color:var(--navy);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-txt{font-size:13px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+
+/* ALERTS */
+.alert{padding:11px 15px;border-radius:7px;font-size:13px;margin-bottom:14px;display:none}
+.alert.show{display:flex;align-items:flex-start;gap:9px}
+.alert-err{background:var(--red-bg);border:1px solid var(--red-bd);color:var(--red)}
+.alert-ok{background:var(--green-bg);border:1px solid var(--green-bd);color:var(--green)}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 7px;border-radius:4px;font-weight:500}
+.b-navy{background:var(--navy);color:#fff}.b-green{background:var(--green-bg);color:var(--green)}
+.b-amber{background:var(--amber-bg);color:var(--amber)}.b-accent{background:#e8f4f9;color:var(--accent)}
+
+/* TOAST */
+.toasts{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:7px;z-index:999}
+.toast{background:var(--navy);color:#fff;font-size:12px;font-family:'JetBrains Mono',monospace;padding:9px 16px;border-radius:7px;animation:fu .2s ease-out;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.toast.ok{background:var(--green)}.toast.err{background:var(--red)}
+
+/* STATUS */
+.status-row{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted2);font-family:'JetBrains Mono',monospace}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--muted2)}
+.sdot.green{background:var(--green)}.sdot.amber{background:#f59e0b}
+
+/* BAR CHART */
+.bar-chart{display:flex;flex-direction:column;gap:9px}
+.bar-row{display:grid;grid-template-columns:120px 1fr 75px;align-items:center;gap:9px}
+.bar-lbl{font-size:12px;color:var(--muted);text-align:right;font-weight:500}
+.bar-track{background:var(--s3);border-radius:3px;height:9px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .5s ease}
+.bar-val{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text);font-weight:500}
+
+/* RAPPORT PRINT */
+@media print{.sidebar,.topbar,.no-print{display:none!important}.layout{grid-template-columns:1fr}.view{padding:0}body{background:#fff}.card{box-shadow:none}}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:48px 20px}
+.empty-ico{font-size:40px;margin-bottom:10px}
+.empty-ttl{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:5px}
+.empty-sub{font-size:13px;color:var(--muted);margin-bottom:14px}
+</style>
+</head>
+<body>
+
+<div class="toasts" id="toasts"></div>
+
+<div class="layout">
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo"><div class="sb-icon">⚓</div>PHARE</div>
+    <div class="sb-tag">Reporting financier TPE</div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-sec">Pipeline</div>
+    <button class="nav-btn active" id="nb-import"    onclick="nav('import')"><span class="nav-ico">📂</span>Import balance</button>
+    <button class="nav-btn"        id="nb-kpis"      onclick="nav('kpis')"><span class="nav-ico">📊</span>Calcul KPIs</button>
+    <button class="nav-btn"        id="nb-analyse"   onclick="nav('analyse')"><span class="nav-ico">🤖</span>Analyse IA</button>
+    <button class="nav-btn"        id="nb-rapport"   onclick="nav('rapport')"><span class="nav-ico">📄</span>Rapport final</button>
+    <div class="sb-sec">Données</div>
+    <button class="nav-btn"        id="nb-clients"   onclick="nav('clients')"><span class="nav-ico">👥</span>Clients</button>
+    <button class="nav-btn"        id="nb-historique"onclick="nav('historique')"><span class="nav-ico">📈</span>Historique</button>
+    <button class="nav-btn"        id="nb-benchmarks"onclick="nav('benchmarks')"><span class="nav-ico">🏷️</span>Benchmarks</button>
+  </div>
+  <div class="sb-bottom">
+    <div>
+      <div class="key-row"><div class="key-dot" id="key-dot"></div><div class="sb-label">Clé API Anthropic</div></div>
+      <input class="sb-inp" type="password" id="api-key" placeholder="sk-ant-..." oninput="checkKey()">
+      <div style="font-size:10px;color:rgba(255,255,255,.3);margin-top:4px;font-family:'JetBrains Mono',monospace;line-height:1.5">Active l'analyse narrative IA</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Import de la balance</div>
+    <div class="topbar-right">
+      <div class="status-row"><div class="sdot" id="sdot"></div><span id="stxt">En attente</span></div>
+    </div>
+  </div>
+
+  <!-- ─── VIEW: IMPORT ─── -->
+  <div class="view active" id="view-import">
+    <div class="page-title">Import de la balance</div>
+    <div class="page-sub">Fichier CSV exporté depuis Sage, EBP, Pennylane, QuickBooks — ou saisie manuelle des totaux PCG.</div>
+
+    <div id="alert-import" class="alert alert-err"><span>⚠</span><span id="alert-import-msg"></span></div>
+
+    <!-- CLIENT SELECTION -->
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">👤 Client & période</div>
+      <div class="g2" style="margin-bottom:10px">
+        <div class="fg">
+          <label class="label">Client</label>
+          <select class="fi" id="sel-client"><option value="">— Sélectionner —</option></select>
+        </div>
+        <div class="fg">
+          <label class="label">Période</label>
+          <input class="fi" type="month" id="periode">
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="nav('clients')">+ Nouveau client</button>
+        <button class="btn btn-ghost btn-sm" onclick="loadClients()">↺ Rafraîchir</button>
+      </div>
+    </div>
+
+    <div class="g2" style="margin-bottom:14px">
+      <!-- UPLOAD CSV -->
+      <div class="card">
+        <div class="card-title">📁 Importer un fichier balance</div>
+        <div class="card-sub">CSV, TXT — colonnes : Compte ; Libellé ; Débit ; Crédit</div>
+        <div class="upload-zone" id="dropzone">
+          <input type="file" id="file-input" accept=".csv,.txt,.xls,.xlsx">
+          <div style="font-size:32px;margin-bottom:8px">📂</div>
+          <div style="font-size:13px;font-weight:600;color:var(--muted)">Glisser-déposer ou cliquer</div>
+          <div style="font-size:11px;color:var(--muted2);margin-top:3px;font-family:'JetBrains Mono',monospace">CSV · TXT</div>
+        </div>
+        <div id="csv-result" style="display:none;margin-top:12px">
+          <div class="status-row" style="margin-bottom:8px"><div class="sdot green"></div><span id="csv-info" style="color:var(--green);font-weight:500"></span></div>
+          <div class="tbl-wrap" style="max-height:160px">
+            <table class="tbl"><thead><tr><th>Compte</th><th>Libellé</th><th class="r">Débit</th><th class="r">Crédit</th></tr></thead>
+            <tbody id="csv-preview"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SAISIE MANUELLE -->
+      <div class="card">
+        <div class="card-title">✏️ Saisie manuelle des totaux</div>
+        <div class="card-sub">Entrez les montants par classe PCG en euros.</div>
+        <div class="g2">
+          <div class="fg"><label class="label">CA — cl.70</label><input class="fi" type="number" id="m-ca" min="0" placeholder="0"></div>
+          <div class="fg"><label class="label">Achats — cl.60</label><input class="fi" type="number" id="m-achats" min="0" placeholder="0"></div>
+          <div class="fg"><label class="label">Ch. ext. 61/62</label><input class="fi" type="number" id="m-chgext" min="0" placeholder="0"></div>
+          <div class="fg"><label class="label">Personnel — cl.64</label><input class="fi" type="number" id="m-pers" min="0" placeholder="0"></div>
+          <div class="fg"><label class="label">Impôts — cl.63</label><input class="fi" type="number" id="m-impots" min="0" placeholder="0"></div>
+          <div class="fg"><label class="label">Dotations — cl.68</label><input class="fi" type="number" id="m-dot" min="0" placeholder="0"></div>
+          <div class="fg"><label class="label">Trésorerie 512/53</label><input class="fi" type="number" id="m-treso" placeholder="0"></div>
+          <div class="fg"><label class="label">Créances — cl.41</label><input class="fi" type="number" id="m-creances" min="0" placeholder="0"></div>
+          <div class="fg"><label class="label">Dettes fourn. — cl.40</label><input class="fi" type="number" id="m-dfourn" min="0" placeholder="0"></div>
+          <div class="fg"><label class="label">Dettes soc. 43/44</label><input class="fi" type="number" id="m-dsoc" min="0" placeholder="0"></div>
+        </div>
+        <div style="display:flex;gap:7px;margin-top:6px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" onclick="demo('commerce')">📋 Démo commerce</button>
+          <button class="btn btn-ghost btn-sm" onclick="demo('services')">📋 Démo services</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end">
+      <button class="btn btn-cta" onclick="submitRapport()">Calculer & enregistrer →</button>
+    </div>
+  </div>
+
+  <!-- ─── VIEW: KPIs ─── -->
+  <div class="view" id="view-kpis">
+    <div id="kpis-body">
+      <div class="empty card"><div class="empty-ico">📊</div><div class="empty-ttl">Aucun rapport chargé</div><div class="empty-sub">Importez d'abord une balance.</div><button class="btn btn-ghost btn-sm" onclick="nav('import')">→ Aller à l'import</button></div>
+    </div>
+  </div>
+
+  <!-- ─── VIEW: ANALYSE ─── -->
+  <div class="view" id="view-analyse">
+    <div class="page-title">Analyse narrative IA</div>
+    <div class="page-sub">Générée par Claude API — résumé exécutif, points forts, vigilances, recommandations.</div>
+    <div id="analyse-body">
+      <div class="empty card"><div class="empty-ico">🤖</div><div class="empty-ttl">Aucune analyse disponible</div><div class="empty-sub">Importez une balance et calculez les KPIs d'abord.</div></div>
+    </div>
+  </div>
+
+  <!-- ─── VIEW: RAPPORT ─── -->
+  <div class="view" id="view-rapport">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px" class="no-print">
+      <div><div class="page-title">Rapport de gestion</div><div class="page-sub" style="margin-bottom:0">Prêt à imprimer ou envoyer.</div></div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="copyRapport()">📋 Copier</button>
+        <button class="btn btn-navy btn-sm" onclick="window.print()">🖨️ PDF</button>
+      </div>
+    </div>
+    <div id="rapport-body">
+      <div class="empty card"><div class="empty-ico">📄</div><div class="empty-ttl">Rapport non généré</div><div class="empty-sub">Complétez le pipeline Import → KPIs → Analyse.</div></div>
+    </div>
+  </div>
+
+  <!-- ─── VIEW: CLIENTS ─── -->
+  <div class="view" id="view-clients">
+    <div class="page-title">Gestion des clients</div>
+    <div class="page-sub">Créez et gérez vos clients. Chaque client a son propre historique de rapports.</div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">➕ Nouveau client</div>
+        <div id="alert-client" class="alert alert-err"><span>⚠</span><span id="alert-client-msg"></span></div>
+        <div class="fg"><label class="label">Nom de l'entreprise *</label><input class="fi" id="c-nom" placeholder="Épicerie Moreau SARL"></div>
+        <div class="fg"><label class="label">Secteur *</label>
+          <select class="fi" id="c-secteur">
+            <option value="commerce">Commerce de détail</option>
+            <option value="services">Services aux entreprises</option>
+            <option value="artisanat">Artisanat / BTP</option>
+            <option value="restauration">Restauration / HCR</option>
+            <option value="industrie">Industrie / Production</option>
+          </select>
+        </div>
+        <div class="fg"><label class="label">Email</label><input class="fi" id="c-email" type="email" placeholder="contact@entreprise.fr"></div>
+        <div class="fg"><label class="label">Offre</label>
+          <select class="fi" id="c-offre">
+            <option value="starter">Starter — 199€/mois</option>
+            <option value="business">Business — 349€/mois</option>
+            <option value="premium">Premium — 499€/mois</option>
+          </select>
+        </div>
+        <button class="btn btn-cta" onclick="createClient()">Créer le client</button>
+      </div>
+      <div class="card">
+        <div class="card-title">👥 Clients enregistrés</div>
+        <div id="clients-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── VIEW: HISTORIQUE ─── -->
+  <div class="view" id="view-historique">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;flex-wrap:wrap;gap:10px">
+      <div><div class="page-title">Historique des rapports</div><div class="page-sub" style="margin-bottom:0">Tous les rapports générés, stockés en base de données.</div></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select class="fi" id="hist-filter" style="width:auto" onchange="loadHistorique()">
+          <option value="">Tous les clients</option>
+        </select>
+      </div>
+    </div>
+    <div id="hist-body"></div>
+  </div>
+
+  <!-- ─── VIEW: BENCHMARKS ─── -->
+  <div class="view" id="view-benchmarks">
+    <div class="page-title">Benchmarks sectoriels</div>
+    <div class="page-sub">Médianes INSEE ESANE & Banque de France FIBEN — mises à jour 2022.</div>
+    <div class="g3" id="bench-body"></div>
+  </div>
+
+</div><!-- end .main -->
+</div><!-- end .layout -->
+
+<script>
+const API = '';  // même origine — FastAPI sert ce fichier
+
+// ── UTILS ──
+const fe  = (n,d=0) => n==null||isNaN(n)?'—':n.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d})+' €';
+const fp  = (n,d=1) => n==null||isNaN(n)?'—':(n*100).toFixed(d)+'%';
+const el  = id => document.getElementById(id);
+const now = new Date();
+
+function toast(msg,type='',dur=2800){
+  const t=document.createElement('div');t.className='toast'+(type?' '+type:'');t.textContent=msg;
+  el('toasts').appendChild(t);setTimeout(()=>t.remove(),dur);
+}
+function setStatus(txt,color=''){el('stxt').textContent=txt;el('sdot').className='sdot'+(color?' '+color:'')}
+function showAlert(id,msg){const a=el(id);a.querySelector('span:last-child').textContent=msg;a.className='alert alert-err show';setTimeout(()=>a.className='alert alert-err',5000)}
+function checkKey(){el('key-dot').className='key-dot'+(el('api-key').value.trim().startsWith('sk-ant')?' ok':'')}
+
+const VIEWS={import:'Import de la balance',kpis:'Tableau de bord KPIs',analyse:'Analyse narrative IA',rapport:'Rapport de gestion',clients:'Gestion des clients',historique:'Historique',benchmarks:'Benchmarks'};
+function nav(name){
+  Object.keys(VIEWS).forEach(k=>{el('view-'+k)?.classList.toggle('active',k===name);el('nb-'+k)?.classList.toggle('active',k===name)});
+  el('topbar-title').textContent=VIEWS[name]||'';
+  if(name==='clients') loadClients();
+  if(name==='historique') loadHistorique();
+  if(name==='benchmarks') loadBenchmarks();
+}
+
+// ── DÉMO DATA ──
+const DEMO={
+  commerce:{ca:285000,achats:193800,chgext:22400,pers:38500,impots:4200,dot:5800,treso:31200,creances:48600,dfourn:29800,dsoc:11400},
+  services:{ca:148000,achats:24000,chgext:31500,pers:58000,impots:3200,dot:4100,treso:22800,creances:38200,dfourn:8400,dsoc:14600},
+};
+function demo(s){const d=DEMO[s];if(!d)return;
+  el('m-ca').value=d.ca;el('m-achats').value=d.achats;el('m-chgext').value=d.chgext;
+  el('m-pers').value=d.pers;el('m-impots').value=d.impots;el('m-dot').value=d.dot;
+  el('m-treso').value=d.treso;el('m-creances').value=d.creances;
+  el('m-dfourn').value=d.dfourn;el('m-dsoc').value=d.dsoc;
+  toast('Données démo chargées ✓','ok');
+}
+
+// ── INIT ──
+el('periode').value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+
+// ── CSV UPLOAD ──
+const dz=el('dropzone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');e.dataTransfer.files[0]&&uploadCSV(e.dataTransfer.files[0])});
+el('file-input').addEventListener('change',e=>e.target.files[0]&&uploadCSV(e.target.files[0]));
+
+async function uploadCSV(file){
+  const fd=new FormData();fd.append('file',file);
+  try{
+    const r=await fetch(API+'/api/parse-csv',{method:'POST',body:fd});
+    if(!r.ok)throw new Error((await r.json()).detail||'Erreur');
+    const data=await r.json();
+    const s=data.sums;
+    el('m-ca').value=s.ca;el('m-achats').value=s.achats;el('m-chgext').value=s.chg_ext;
+    el('m-pers').value=s.personnel;el('m-impots').value=s.impots;el('m-dot').value=s.dotations;
+    el('m-treso').value=s.tresorerie;el('m-creances').value=s.creances;
+    el('m-dfourn').value=s.dettes_fourn;el('m-dsoc').value=s.dettes_soc;
+    el('csv-info').textContent=file.name+' — '+data.rows_parsed+' postes parsés';
+    el('csv-preview').innerHTML=data.preview.map(r=>`<tr><td class="main">${r.compte}</td><td>${r.libelle}</td><td class="r">${fe(r.debit)}</td><td class="r">${fe(r.credit)}</td></tr>`).join('');
+    el('csv-result').style.display='block';
+    toast(data.rows_parsed+' postes importés ✓','ok');
+  }catch(e){toast('Erreur CSV : '+e.message,'err')}
+}
+
+// ── CLIENTS ──
+let clients=[];
+async function loadClients(){
+  try{
+    const r=await fetch(API+'/api/clients');
+    clients=await r.json();
+    // populate select
+    const sel=el('sel-client');
+    const cur=sel.value;
+    sel.innerHTML='<option value="">— Sélectionner —</option>'+clients.map(c=>`<option value="${c.id}">${c.nom} (${c.secteur})</option>`).join('');
+    if(cur) sel.value=cur;
+    // populate hist filter
+    const hf=el('hist-filter');
+    hf.innerHTML='<option value="">Tous les clients</option>'+clients.map(c=>`<option value="${c.id}">${c.nom}</option>`).join('');
+    // render list
+    const offre_colors={starter:'b-accent',business:'b-navy',premium:'b-amber'};
+    el('clients-list').innerHTML=clients.length?`
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Nom</th><th>Secteur</th><th>Offre</th><th></th></tr></thead>
+        <tbody>${clients.map(c=>`<tr>
+          <td class="main">${c.nom}</td>
+          <td>${c.secteur}</td>
+          <td><span class="badge ${offre_colors[c.offre]||'b-accent'}">${c.offre}</span></td>
+          <td><button class="btn btn-danger btn-xs" onclick="deleteClient(${c.id})">✕</button></td>
+        </tr>`).join('')}</tbody>
+      </table></div>`:'<div style="font-size:13px;color:var(--muted);padding:12px 0">Aucun client enregistré.</div>';
+  }catch(e){toast('Erreur chargement clients','err')}
+}
+
+async function createClient(){
+  const nom=el('c-nom').value.trim();
+  if(!nom){showAlert('alert-client','Le nom est obligatoire.');return}
+  try{
+    const r=await fetch(API+'/api/clients',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({nom,secteur:el('c-secteur').value,email:el('c-email').value||null,offre:el('c-offre').value})});
+    if(!r.ok)throw new Error((await r.json()).detail||'Erreur');
+    el('c-nom').value='';el('c-email').value='';
+    await loadClients();
+    toast('Client créé ✓','ok');
+  }catch(e){toast('Erreur : '+e.message,'err')}
+}
+
+async function deleteClient(id){
+  if(!confirm('Supprimer ce client et tous ses rapports ?'))return;
+  await fetch(API+'/api/clients/'+id,{method:'DELETE'});
+  await loadClients();toast('Client supprimé');
+}
+
+// ── SUBMIT RAPPORT ──
+async function submitRapport(){
+  const clientId=parseInt(el('sel-client').value);
+  const periode=el('periode').value;
+  const ca=parseFloat(el('m-ca').value)||0;
+  if(!clientId){showAlert('alert-import','Sélectionnez un client.');return}
+  if(!periode){showAlert('alert-import','Choisissez une période.');return}
+  if(!ca){showAlert('alert-import','Le CA (classe 70) est obligatoire.');return}
+
+  setStatus('Calcul en cours…','amber');
+  try{
+    const body={
+      client_id:clientId, periode,
+      ca, achats:parseFloat(el('m-achats').value)||0,
+      chg_ext:parseFloat(el('m-chgext').value)||0,
+      personnel:parseFloat(el('m-pers').value)||0,
+      impots:parseFloat(el('m-impots').value)||0,
+      dotations:parseFloat(el('m-dot').value)||0,
+      tresorerie:parseFloat(el('m-treso').value)||0,
+      creances:parseFloat(el('m-creances').value)||0,
+      dettes_fourn:parseFloat(el('m-dfourn').value)||0,
+      dettes_soc:parseFloat(el('m-dsoc').value)||0,
+      api_key:el('api-key').value.trim()||null,
+    };
+    const r=await fetch(API+'/api/rapports',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok)throw new Error((await r.json()).detail||'Erreur serveur');
+    const rapport=await r.json();
+    setStatus('Rapport généré','green');
+    toast('Rapport enregistré en base ✓','ok');
+    currentRapport=rapport;
+    renderKPIs(rapport);
+    renderAnalyse(rapport);
+    renderRapport(rapport);
+    nav('kpis');
+  }catch(e){setStatus('Erreur');toast('Erreur : '+e.message,'err')}
+}
+
+// ── RENDER KPIs ──
+let currentRapport=null;
+const BENCH={
+  commerce:{mb:0.32,ebe:0.04,bfr:22000,treso_min:5000},
+  services:{mb:0.58,ebe:0.12,bfr:8000,treso_min:8000},
+  artisanat:{mb:0.42,ebe:0.08,bfr:12000,treso_min:6000},
+  restauration:{mb:0.68,ebe:0.09,bfr:5000,treso_min:4000},
+  industrie:{mb:0.38,ebe:0.07,bfr:35000,treso_min:10000},
+};
+const BENCH_LABELS={commerce:'Commerce de détail',services:'Services aux entreprises',artisanat:'Artisanat / BTP',restauration:'Restauration / HCR',industrie:'Industrie / Production'};
+
+function renderKPIs(r){
+  const client=clients.find(c=>c.id===r.client_id)||{nom:'Client',secteur:'services'};
+  const bench=BENCH[client.secteur]||BENCH.services;
+  const months=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+  const [y,mo]=r.periode.split('-');
+  const pl=months[parseInt(mo)-1]+' '+y;
+  const sc=(v,b,higher=true)=>higher?(v>=b?'good':v>=b*.8?'warn':'bad'):(v<=b?'good':v<=b*1.2?'warn':'bad');
+  const tr=(v,b,h=true)=>h?(v>=b?'<span style="color:var(--green)">↑</span>':'<span style="color:var(--red)">↓</span>'):(v<=b?'<span style="color:var(--green)">↓</span>':'<span style="color:var(--red)">↑</span>');
+
+  const kpis=[
+    {n:'KPI 1',lbl:'Taux marge brute', v:fp(r.mb_pct),    cls:sc(r.mb_pct,bench.mb),       bench:`Méd. ${fp(bench.mb)} ${tr(r.mb_pct,bench.mb)}`},
+    {n:'KPI 2',lbl:'EBE',              v:fe(r.ebe),        cls:r.ebe>=0?sc(r.ebe_pct,bench.ebe):'bad', bench:`${fp(r.ebe_pct)} du CA — méd. ${fp(bench.ebe)}`},
+    {n:'KPI 3',lbl:'Résultat exploit.',v:fe(r.re),         cls:r.re>=0?'good':'bad',         bench:r.re>=0?'<span style="color:var(--green)">↑ positif</span>':'<span style="color:var(--red)">↓ négatif</span>'},
+    {n:'KPI 4',lbl:'Trésorerie nette', v:fe(r.tresorerie), cls:r.tresorerie>=0?'good':'bad', bench:r.tresorerie>=0?'Positive ✓':'Négative ⚠'},
+    {n:'KPI 5',lbl:'BFR simplifié',    v:fe(r.bfr),        cls:sc(r.bfr,bench.bfr,false),   bench:`Méd. ${fe(bench.bfr)} ${tr(r.bfr,bench.bfr,false)}`},
+  ];
+
+  const achats=r.achats||0,chg=r.chg_ext||0,pers=r.personnel||0,imp=r.impots||0,dot=r.dotations||0;
+  const maxC=Math.max(achats,chg,pers,imp,dot,1);
+  const colors=['#2E86AB','#E67E22','#16a34a','#b45309','#7c3aed'];
+  const charges=[['Achats',achats],['Ch. ext.',chg],['Personnel',pers],['Impôts',imp],['Dotations',dot]];
+
+  el('kpis-body').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+      <div><div class="page-title">${client.nom}</div><div class="page-sub" style="margin-bottom:0">CA : ${fe(r.ca)} · Période : ${pl} · ${BENCH_LABELS[client.secteur]||client.secteur}</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span class="badge b-navy">${pl}</span>
+        <span class="badge ${r.ia_used?'b-green':'b-amber'}">${r.ia_used?'✓ Claude IA':'Analyse locale'}</span>
+      </div>
+    </div>
+    <div class="g5" style="margin-bottom:18px">${kpis.map(k=>`<div class="kpi-card ${k.cls}"><div class="kpi-n">${k.n}</div><div class="kpi-v">${k.v}</div><div class="kpi-lbl">${k.lbl}</div><div class="kpi-bench">${k.bench}</div></div>`).join('')}</div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">📋 Détail des calculs</div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Poste</th><th class="r">Montant</th><th class="r">% CA</th></tr></thead>
+            <tbody>
+              ${[
+                ['Chiffre d\'affaires',r.ca,'100%',''],
+                ['Achats consommés',achats,fp(achats/r.ca),'neg'],
+                ['Marge brute',r.mb,fp(r.mb_pct),r.mb>=0?'pos':'neg'],
+                ['Charges externes',chg,fp(chg/r.ca),'neg'],
+                ['Charges personnel',pers,fp(pers/r.ca),'neg'],
+                ['Impôts & taxes',imp,fp(imp/r.ca),'neg'],
+                ['EBE',r.ebe,fp(r.ebe_pct),r.ebe>=0?'pos':'neg'],
+                ['Dotations',dot,fp(dot/r.ca),'neg'],
+                ['Résultat exploit.',r.re,fp(r.re_pct),r.re>=0?'pos':'neg'],
+                ['Trésorerie nette',r.tresorerie,'—',r.tresorerie>=0?'pos':'neg'],
+                ['BFR simplifié',r.bfr,'—',r.bfr<=bench.bfr?'pos':'neg'],
+              ].map(([l,v,p,c])=>`<tr><td class="main">${l}</td><td class="r ${c}">${fe(v)}</td><td class="r" style="color:var(--muted2)">${p}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📊 Répartition charges / CA</div>
+        <div class="bar-chart">${charges.map(([l,v],i)=>`<div class="bar-row"><div class="bar-lbl">${l}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/maxC*100)}%;background:${colors[i]}"></div></div><div class="bar-val">${fe(v)}</div></div>`).join('')}</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px">
+      <button class="btn btn-cta btn-sm" onclick="nav('analyse')">Voir l'analyse IA →</button>
+    </div>`;
+}
+
+// ── RENDER ANALYSE ──
+function renderAnalyse(r){
+  if(!r.analyse_json){el('analyse-body').innerHTML='<div class="empty card"><div class="empty-ico">⚠️</div><div class="empty-ttl">Aucune analyse disponible</div></div>';return}
+  let d;try{d=JSON.parse(r.analyse_json)}catch(e){el('analyse-body').innerHTML='<div class="card">Analyse non lisible.</div>';return}
+  el('analyse-body').innerHTML=`
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;flex-wrap:wrap;gap:8px">
+        <div style="font-family:'Instrument Serif',serif;font-size:22px;color:var(--navy)">Analyse narrative</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="badge b-navy">⚓ PHARE</span>
+          <span class="badge ${r.ia_used?'b-green':'b-amber'}">${r.ia_used?'✓ Claude API':'Analyse locale'}</span>
+        </div>
+      </div>
+      <div class="as-block">
+        <div class="as-head"><div class="as-ico" style="background:#e8f4f9">📋</div><div class="as-title">Résumé exécutif</div></div>
+        <div class="as-text"><p>${d.resume||''}</p></div>
+      </div>
+      <div class="as-block">
+        <div class="as-head"><div class="as-ico" style="background:var(--green-bg)">✅</div><div class="as-title">Points forts</div></div>
+        <div class="as-text">${(d.points_forts||[]).map(p=>`<p><strong>${p.titre}</strong> — ${p.texte}</p>`).join('')}</div>
+      </div>
+      <div class="as-block">
+        <div class="as-head"><div class="as-ico" style="background:var(--amber-bg)">⚠️</div><div class="as-title">Points de vigilance</div></div>
+        <div class="as-text">${(d.vigilances||[]).map(p=>`<p><strong>${p.titre}</strong> — ${p.texte}</p>`).join('')}</div>
+      </div>
+      <div class="as-block">
+        <div class="as-head"><div class="as-ico" style="background:#fef3e8">🎯</div><div class="as-title">Recommandations</div></div>
+        <ul class="reco-list">${(d.recommandations||[]).map((r,i)=>`<li class="reco"><span class="reco-n">${i+1}.</span><span class="reco-t">${r.texte}</span></li>`).join('')}</ul>
+      </div>
+      <div class="as-block">
+        <div class="as-head"><div class="as-ico" style="background:var(--s2)">💬</div><div class="as-title">Conclusion</div></div>
+        <div class="as-text"><p style="font-style:italic;color:var(--muted)">${d.conclusion||''}</p></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px">
+      <button class="btn btn-cta btn-sm" onclick="nav('rapport')">Voir le rapport →</button>
+    </div>`;
+}
+
+// ── RENDER RAPPORT ──
+function renderRapport(r){
+  if(!r){return}
+  const client=clients.find(c=>c.id===r.client_id)||{nom:'Client',secteur:'services'};
+  const bench=BENCH[client.secteur]||BENCH.services;
+  const months=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  const [y,mo]=r.periode.split('-');
+  const pl=months[parseInt(mo)-1]+' '+y;
+  let d={};try{d=JSON.parse(r.analyse_json||'{}')}catch(e){}
+  const dateGen=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+
+  el('rapport-body').innerHTML=`
+  <div style="background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden;max-width:820px;margin:0 auto;box-shadow:var(--shadow)">
+    <div style="background:var(--navy);color:#fff;padding:30px 34px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px">
+        <div><div style="font-family:'Instrument Serif',serif;font-size:34px;letter-spacing:1px;margin-bottom:3px">⚓ PHARE</div><div style="font-size:10px;color:rgba(255,255,255,.5);letter-spacing:2px;text-transform:uppercase;font-family:'JetBrains Mono',monospace">Rapport de pilotage financier</div></div>
+        <div style="text-align:right"><div style="font-size:18px;font-weight:600;font-family:'Instrument Serif',serif">${client.nom}</div><div style="font-family:'JetBrains Mono',monospace;font-size:12px;margin-top:4px;color:rgba(255,255,255,.7)">${pl}</div><div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:2px">${BENCH_LABELS[client.secteur]||''}</div><div style="font-size:10px;color:rgba(255,255,255,.3);margin-top:3px;font-family:'JetBrains Mono',monospace">Généré le ${dateGen}</div></div>
+      </div>
+    </div>
+    <div style="padding:30px 34px">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted2);font-family:'JetBrains Mono',monospace;margin-bottom:12px">Indicateurs clés</div>
+      <div class="g5" style="margin-bottom:26px">
+        ${[
+          ['Marge brute',fp(r.mb_pct),r.mb_pct>=bench.mb,'Méd. '+fp(bench.mb)],
+          ['EBE',fe(r.ebe),r.ebe>=0,fp(r.ebe_pct)+' CA'],
+          ['Résultat',fe(r.re),r.re>=0,r.re>=0?'Positif':'Négatif'],
+          ['Trésorerie',fe(r.tresorerie),r.tresorerie>=0,r.tresorerie>=0?'Positive':'Négative'],
+          ['BFR',fe(r.bfr),r.bfr<=bench.bfr,'Méd. '+fe(bench.bfr)],
+        ].map(([l,v,ok,sub])=>`<div style="border:1px solid var(--border);border-radius:8px;padding:12px;border-top:3px solid ${ok?'var(--green)':'var(--red)'}"><div style="font-size:10px;color:var(--muted2);font-family:'JetBrains Mono',monospace;margin-bottom:4px">${l}</div><div style="font-family:'Instrument Serif',serif;font-size:20px;color:var(--navy)">${v}</div><div style="font-size:10px;margin-top:3px;color:${ok?'var(--green)':'var(--red)'};font-family:'JetBrains Mono',monospace">${ok?'✓':'⚠'} ${sub}</div></div>`).join('')}
+      </div>
+      ${d.resume?`
+      <div style="border-top:1px solid var(--border);padding-top:20px;margin-bottom:18px">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted2);font-family:'JetBrains Mono',monospace;margin-bottom:9px">Résumé exécutif</div>
+        <p style="font-size:14px;line-height:1.8">${d.resume}</p>
+      </div>
+      <div class="g2" style="margin-bottom:20px">
+        <div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--green);font-family:'JetBrains Mono',monospace;margin-bottom:10px">✅ Points forts</div>${(d.points_forts||[]).map(p=>`<div style="margin-bottom:10px"><div style="font-size:13px;font-weight:600;color:var(--navy);margin-bottom:2px">${p.titre}</div><div style="font-size:12px;color:var(--muted);line-height:1.65">${p.texte}</div></div>`).join('')}</div>
+        <div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--amber);font-family:'JetBrains Mono',monospace;margin-bottom:10px">⚠️ Vigilances</div>${(d.vigilances||[]).map(p=>`<div style="margin-bottom:10px"><div style="font-size:13px;font-weight:600;color:var(--navy);margin-bottom:2px">${p.titre}</div><div style="font-size:12px;color:var(--muted);line-height:1.65">${p.texte}</div></div>`).join('')}</div>
+      </div>
+      <div style="background:var(--amber-bg);border:1px solid var(--amber-bd);border-radius:9px;padding:16px 20px;margin-bottom:20px">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--cta);font-family:'JetBrains Mono',monospace;margin-bottom:11px">🎯 3 recommandations</div>
+        ${(d.recommandations||[]).map((rec,i)=>`<div style="display:flex;gap:10px;margin-bottom:9px"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--cta);flex-shrink:0">${i+1}.</span><span style="font-size:13px;line-height:1.7">${rec.texte}</span></div>`).join('')}
+      </div>
+      <p style="font-size:13px;font-style:italic;color:var(--muted);border-top:1px solid var(--border);padding-top:14px;line-height:1.7">${d.conclusion||''}</p>`:''}
+      <div style="background:var(--s2);border-radius:7px;padding:11px 15px;font-size:10px;color:var(--muted2);font-family:'JetBrains Mono',monospace;line-height:1.7;border:1px solid var(--border);margin-top:20px">
+        <strong style="color:var(--muted)">Mention légale :</strong> Ces analyses constituent une aide à la décision de pilotage de gestion et ne se substituent pas aux missions légales de l'expert-comptable (Ordonnance du 19 septembre 1945).
+      </div>
+    </div>
+  </div>`;
+}
+
+function copyRapport(){navigator.clipboard.writeText(el('rapport-body').innerText).then(()=>toast('Copié ✓','ok'))}
+
+// ── HISTORIQUE ──
+async function loadHistorique(){
+  const cid=el('hist-filter').value;
+  const url=API+'/api/rapports'+(cid?'?client_id='+cid:'');
+  try{
+    const r=await fetch(url);
+    const rapports=await r.json();
+    if(!rapports.length){el('hist-body').innerHTML='<div class="empty card"><div class="empty-ico">📈</div><div class="empty-ttl">Aucun rapport</div></div>';return}
+    const months=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+    el('hist-body').innerHTML=`
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="tbl-wrap" style="max-height:none">
+          <table class="tbl">
+            <thead><tr><th>Client</th><th>Période</th><th class="r">CA</th><th class="r">Marge brute</th><th class="r">EBE</th><th class="r">Trésorerie</th><th class="r">BFR</th><th>IA</th><th>Créé le</th><th></th></tr></thead>
+            <tbody>${rapports.map(r=>{
+              const [y,mo]=r.periode.split('-');
+              const pl=months[parseInt(mo)-1]+' '+y;
+              const bench=BENCH[r.client?.secteur]||BENCH.services;
+              return `<tr>
+                <td class="main" style="cursor:pointer" onclick="loadRapport(${r.id})">${r.client?.nom||'—'}</td>
+                <td>${pl}</td>
+                <td class="r">${fe(r.ca)}</td>
+                <td class="r ${r.mb_pct>=bench.mb?'pos':'neg'}">${fp(r.mb_pct)}</td>
+                <td class="r ${r.ebe_pct>=bench.ebe?'pos':'neg'}">${fp(r.ebe_pct)}</td>
+                <td class="r ${r.tresorerie>=0?'pos':'neg'}">${fe(r.tresorerie)}</td>
+                <td class="r ${r.bfr<=bench.bfr?'pos':'neg'}">${fe(r.bfr)}</td>
+                <td><span class="badge ${r.ia_used?'b-green':'b-amber'}">${r.ia_used?'IA':'Local'}</span></td>
+                <td style="color:var(--muted2)">${new Date(r.created_at).toLocaleDateString('fr-FR')}</td>
+                <td><button class="btn btn-danger btn-xs" onclick="deleteRapport(${r.id})">✕</button></td>
+              </tr>`;}).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }catch(e){toast('Erreur chargement historique','err')}
+}
+
+async function loadRapport(id){
+  try{
+    const r=await fetch(API+'/api/rapports/'+id);
+    const rapport=await r.json();
+    currentRapport=rapport;
+    if(!clients.find(c=>c.id===rapport.client_id)) await loadClients();
+    renderKPIs(rapport);
+    renderAnalyse(rapport);
+    renderRapport(rapport);
+    nav('rapport');
+    toast('Rapport chargé ✓','ok');
+  }catch(e){toast('Erreur','err')}
+}
+
+async function deleteRapport(id){
+  if(!confirm('Supprimer ce rapport ?'))return;
+  await fetch(API+'/api/rapports/'+id,{method:'DELETE'});
+  loadHistorique();toast('Rapport supprimé');
+}
+
+// ── BENCHMARKS ──
+async function loadBenchmarks(){
+  try{
+    const r=await fetch(API+'/api/benchmarks');
+    const bench=await r.json();
+    el('bench-body').innerHTML=Object.entries(bench).map(([k,b])=>`
+      <div class="card">
+        <div class="card-title">${b.label}</div>
+        <div class="card-sub" style="margin-bottom:10px">Source : INSEE ESANE / Banque de France FIBEN</div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Indicateur</th><th class="r">Médiane</th></tr></thead>
+          <tbody>
+            <tr><td class="main">Marge brute</td><td class="r pos">${fp(b.mb)}</td></tr>
+            <tr><td class="main">EBE / CA</td><td class="r pos">${fp(b.ebe)}</td></tr>
+            <tr><td class="main">BFR max. sain</td><td class="r">${fe(b.bfr)}</td></tr>
+            <tr><td class="main">Tréso. min.</td><td class="r">${fe(b.treso_min)}</td></tr>
+          </tbody>
+        </table></div>
+      </div>`).join('');
+  }catch(e){el('bench-body').innerHTML='<div class="card"><div class="empty-sub">Impossible de charger les benchmarks.</div></div>'}
+}
+
+// ── INIT ──
+loadClients();
+</script>
+</body>
+</html>
